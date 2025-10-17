@@ -1,0 +1,37 @@
+# Azure DevOps pipeline to build and test calculator project
+
+trigger:
+  - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+  # Step 1: Checkout code
+  - task: Checkout@1
+    displayName: 'Checkout repository'
+
+  # Step 2: Set up Python
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: '3.x'
+    displayName: 'Use Python 3.x'
+
+  # Step 3: Install dependencies
+  - script: |
+      python -m pip install --upgrade pip
+      pip install pytest
+    displayName: 'Install dependencies'
+
+  # Step 4: Run tests
+  - script: |
+      pytest --maxfail=1 --disable-warnings -q --junitxml=test-results.xml
+    displayName: 'Run unit tests with Pytest'
+
+  # Step 5: Publish test results
+  - task: PublishTestResults@2
+    inputs:
+      testResultsFiles: '**/test-results.xml'
+      testRunTitle: 'Calculator Unit Tests'
+    condition: succeededOrFailed()
+    displayName: 'Publish test results'
