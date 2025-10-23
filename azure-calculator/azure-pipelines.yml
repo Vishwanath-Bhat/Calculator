@@ -1,30 +1,33 @@
-# Azure DevOps pipeline to build and test calculator project
+# Azure DevOps pipeline to build and test calculator project (self-hosted agent)
 
 trigger:
   - main
 
 pool:
-  name: 'Calci'
+  name: 'Calci'   # Your self-hosted agent pool name
 
 steps:
   # Step 1: Checkout code
-  - task: Checkout@1
+  - checkout: self
     displayName: 'Checkout repository'
 
-  # Step 2: Set up Python
-  - task: UsePythonVersion@0
-    inputs:
-      versionSpec: '3.x'
-    displayName: 'Use Python 3.x'
+  # Step 2: Ensure local Python and .NET are available
+  - script: |
+      set PATH=%PATH%;C:\Users\vishw\AppData\Local\Programs\Python\Python312;C:\Program Files\dotnet
+      python --version
+      pip --version
+    displayName: 'Verify local Python installation'
 
   # Step 3: Install dependencies
   - script: |
+      set PATH=%PATH%;C:\Users\vishw\AppData\Local\Programs\Python\Python312;C:\Program Files\dotnet
       python -m pip install --upgrade pip
       pip install pytest
     displayName: 'Install dependencies'
 
   # Step 4: Run tests
   - script: |
+      set PATH=%PATH%;C:\Users\vishw\AppData\Local\Programs\Python\Python312;C:\Program Files\dotnet
       pytest --maxfail=1 --disable-warnings -q --junitxml=test-results.xml
     displayName: 'Run unit tests with Pytest'
 
